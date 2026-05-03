@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 — Your Year</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f5;
+    --border: #e5e5e5;
+    --border-dark: #d0d0d0;
+    --ink: #0a0a0a;
+    --muted: #888888;
+    --faint: #bbbbbb;
+    --inverse: #0a0a0a;
+    --inverse-text: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .nav-logo { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-tab {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+
+  .nav-tab.active { background: var(--inverse); color: var(--inverse-text); }
+  .nav-tab:hover:not(.active) { color: var(--ink); background: var(--border); }
+
+  .year-badge { font-size: 12px; color: var(--muted); }
+
+  .view { display: none; animation: fadeIn 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2.5rem 6rem; }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title { font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
+  .page-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+  .card-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+
+  /* MOOD BOARD */
+  .mood-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+  .hero-card {
+    background: var(--inverse);
+    color: var(--inverse-text);
+    border-radius: 10px;
+    padding: 2rem;
+  }
+
+  .hero-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 0.6rem; }
+
+  .hero-input {
+    font-family: 'Inter', sans-serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: #fff;
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-input::placeholder { color: rgba(255,255,255,0.18); }
+
+  .hero-textarea {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.6);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    resize: none;
+    line-height: 1.7;
+    min-height: 70px;
+  }
+
+  .hero-textarea::placeholder { color: rgba(255,255,255,0.2); }
+
+  .side-cards { display: flex; flex-direction: column; gap: 1rem; }
+
+  .small-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+  .small-card textarea, .small-card input {
+    font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink);
+    background: transparent; border: none; outline: none; width: 100%;
+    resize: none; line-height: 1.65; font-weight: 400;
+  }
+  .small-card textarea::placeholder, .small-card input::placeholder { color: var(--faint); }
+
+  .intentions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
+
+  .intention-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+
+  .intention-area {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .intention-area::before { content: ''; display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+
+  .intention-card textarea {
+    font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink);
+    background: transparent; border: none; outline: none;
+    width: 100%; resize: none; line-height: 1.65; font-weight: 400; min-height: 70px;
+  }
+
+  .intention-card textarea::placeholder { color: var(--faint); }
+
+  /* GOALS */
+  .goals-layout { display: grid; grid-template-columns: 210px 1fr; gap: 2rem; align-items: start; }
+
+  .woy-card { background: var(--inverse); color: var(--inverse-text); border-radius: 10px; padding: 1.5rem; position: sticky; top: 80px; }
+
+  .woy-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 0.5rem; }
+
+  .woy-input {
+    font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 300;
+    color: #fff; background: transparent; border: none; outline: none; width: 100%;
+    border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.5rem; margin-bottom: 1rem; letter-spacing: -0.03em;
+  }
+
+  .woy-input::placeholder { color: rgba(255,255,255,0.18); }
+
+  .woy-textarea {
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 300;
+    color: rgba(255,255,255,0.5); background: transparent; border: none; outline: none;
+    width: 100%; resize: none; line-height: 1.7; min-height: 70px;
+  }
+
+  .woy-textarea::placeholder { color: rgba(255,255,255,0.18); }
+
+  .prog-wrap { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.07); }
+  .prog-label { font-size: 10px; color: rgba(255,255,255,0.28); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .prog-track { background: rgba(255,255,255,0.08); border-radius: 100px; height: 2px; }
+  .prog-fill { height: 100%; background: rgba(255,255,255,0.6); border-radius: 100px; width: 34%; }
+
+  .pillar { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.75rem; overflow: hidden; }
+  .pillar-header { display: flex; align-items: center; gap: 10px; padding: 0.875rem 1.25rem; cursor: pointer; background: var(--bg); }
+  .pillar-header:hover { background: var(--surface); }
+  .pillar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); flex-shrink: 0; }
+  .pillar-name { font-size: 13px; font-weight: 500; flex: 1; letter-spacing: -0.01em; }
+  .pillar-toggle { font-size: 10px; color: var(--faint); }
+  .pillar-body { padding: 0 1.25rem 1.25rem; background: var(--surface); border-top: 1px solid var(--border); }
+
+  .goal-row { display: flex; align-items: center; gap: 10px; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+  .goal-check { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--border-dark); flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .goal-check.done { background: var(--ink); border-color: var(--ink); }
+  .goal-check.done::after { content: '✓'; color: #fff; font-size: 8px; font-weight: 700; }
+  .goal-input { flex: 1; border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink); outline: none; }
+  .goal-input::placeholder { color: var(--faint); }
+
+  .add-goal-btn {
+    width: 100%; padding: 0.5rem; border: 1px dashed var(--border-dark); border-radius: 6px;
+    background: transparent; font-family: 'Inter', sans-serif; font-size: 11px;
+    color: var(--faint); cursor: pointer; margin-top: 0.75rem; transition: all 0.15s;
+  }
+
+  .add-goal-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* DAILY */
+  .today-hero { background: var(--inverse); color: var(--inverse-text); border-radius: 10px; padding: 2rem; margin-bottom: 1rem; }
+  .today-date-label { font-size: 11px; color: rgba(255,255,255,0.3); margin-bottom: 1.25rem; }
+  .focus-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 0.5rem; }
+  .focus-input {
+    font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 300;
+    color: #fff; background: transparent; border: none; outline: none; width: 100%;
+    letter-spacing: -0.03em; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 0.5rem;
+  }
+  .focus-input::placeholder { color: rgba(255,255,255,0.15); }
+
+  .mood-row-daily { display: flex; gap: 5px; margin-top: 1.25rem; flex-wrap: wrap; }
+  .mood-btn {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 100px; padding: 4px 12px; font-family: 'Inter', sans-serif;
+    font-size: 11px; color: rgba(255,255,255,0.4); cursor: pointer; transition: all 0.15s;
+  }
+  .mood-btn:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
+  .mood-btn.selected { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  .daily-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; }
+
+  .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+  .task-box { width: 14px; height: 14px; border: 1.5px solid var(--border-dark); border-radius: 3px; flex-shrink: 0; margin-top: 1px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .task-box.done { background: var(--ink); border-color: var(--ink); }
+  .task-box.done::after { content: '✓'; color: #fff; font-size: 7px; font-weight: 700; }
+  .task-inp { flex: 1; border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink); outline: none; line-height: 1.5; }
+  .task-inp::placeholder { color: var(--faint); }
+
+  .gratitude-item { display: flex; align-items: center; gap: 10px; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+  .gratitude-num { font-size: 11px; color: var(--faint); min-width: 14px; }
+  .gratitude-inp { flex: 1; border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink); outline: none; }
+  .gratitude-inp::placeholder { color: var(--faint); }
+
+  .reflection-area { width: 100%; border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink); resize: none; outline: none; line-height: 1.7; min-height: 90px; }
+  .reflection-area::placeholder { color: var(--faint); }
+
+  .add-btn { background: transparent; border: 1px dashed var(--border-dark); border-radius: 6px; padding: 5px 10px; font-family: 'Inter', sans-serif; font-size: 11px; color: var(--faint); cursor: pointer; margin-top: 0.6rem; transition: all 0.15s; }
+  .add-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* PLANNER */
+  .year-strip { display: flex; gap: 3px; margin-bottom: 1.5rem; }
+  .year-strip div { height: 3px; border-radius: 100px; flex: 1; }
+
+  .months-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .month-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.15s; }
+  .month-card:hover { border-color: var(--border-dark); }
+  .month-card.current { border-color: var(--ink); }
+
+  .month-top { display: flex; justify-content: space-between; align-items: center; padding: 0.875rem 1rem; border-bottom: 1px solid var(--border); }
+  .month-card.current .month-top { background: var(--ink); }
+  .month-card.current .month-name { color: #fff; }
+  .month-card.current .month-num { color: rgba(255,255,255,0.28); }
+
+  .month-name { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; }
+  .month-num { font-size: 11px; color: var(--faint); }
+
+  .month-body { padding: 0.875rem 1rem; background: var(--surface); }
+
+  .month-focus-inp { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--muted); background: transparent; border: none; outline: none; width: 100%; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); margin-bottom: 0.6rem; }
+  .month-focus-inp::placeholder { color: var(--faint); }
+
+  .mini-goal { display: flex; align-items: center; gap: 7px; padding: 4px 0; }
+  .mini-dot { width: 5px; height: 5px; border-radius: 50%; border: 1.5px solid var(--border-dark); flex-shrink: 0; cursor: pointer; transition: all 0.15s; }
+  .mini-dot.done { background: var(--ink); border-color: var(--ink); }
+  .mini-inp { flex: 1; border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 11px; color: var(--ink); outline: none; }
+  .mini-inp::placeholder { color: var(--faint); }
+
+  /* ACTION BAR */
+  .action-bar { position: fixed; bottom: 1.5rem; right: 2rem; display: flex; gap: 0.5rem; z-index: 200; }
+  .action-btn { padding: 8px 18px; border-radius: 7px; border: none; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; transition: all 0.15s; }
+  .action-btn.primary { background: var(--ink); color: #fff; }
+  .action-btn.primary:hover { background: #333; }
+  .action-btn.secondary { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .action-btn.secondary:hover { color: var(--ink); border-color: var(--border-dark); }
+
+  .save-toast { position: fixed; bottom: 4.5rem; right: 2rem; background: var(--ink); color: #fff; padding: 7px 14px; border-radius: 7px; font-size: 12px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 300; font-family: 'Inter', sans-serif; font-weight: 500; }
+  .save-toast.show { opacity: 1; }
+
+  @media (max-width: 900px) {
+    nav { padding: 0.875rem 1.25rem; }
+    .page { padding: 1.5rem 1.25rem 6rem; }
+    .mood-grid { grid-template-columns: 1fr; }
+    .intentions-grid { grid-template-columns: 1fr 1fr; }
+    .goals-layout { grid-template-columns: 1fr; }
+    .woy-card { position: static; }
+    .daily-cols { grid-template-columns: 1fr; }
+    .months-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">2026</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('mood',this)">Mood Board</button>
+    <button class="nav-tab" onclick="showView('goals',this)">Goals</button>
+    <button class="nav-tab" onclick="showView('daily',this)">Daily Focus</button>
+    <button class="nav-tab" onclick="showView('planner',this)">Year Plan</button>
+  </div>
+  <div class="year-badge">May 3, 2026</div>
+</nav>
+
+<!-- MOOD BOARD -->
+<div id="view-mood" class="view active">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Mood Board</div>
+        <div class="page-sub">Define the energy and intention for your year</div>
+      </div>
+    </div>
+
+    <div class="mood-grid">
+      <div class="hero-card">
+        <div class="hero-label">Word of the Year</div>
+        <input id="woy-big" class="hero-input" placeholder="Flourish" />
+        <div class="hero-label">Your Intention</div>
+        <textarea id="woy-quote" class="hero-textarea" rows="3" placeholder="This year I choose to grow beyond what I thought possible…"></textarea>
+        <div style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,0.07);">
+          <div class="hero-label">I Am Calling In</div>
+          <textarea class="hero-textarea" rows="2" placeholder="Deep focus. Creative momentum. Abundance…"></textarea>
+        </div>
+      </div>
+      <div class="side-cards">
+        <div class="small-card">
+          <div class="card-label">This Year Looks Like</div>
+          <textarea rows="3" placeholder="Morning light. Long walks. Work that feels like purpose…"></textarea>
+        </div>
+        <div class="small-card">
+          <div class="card-label">Leaving Behind</div>
+          <textarea rows="3" placeholder="Overthinking. Saying yes when I mean no…"></textarea>
+        </div>
+        <div class="small-card">
+          <div class="card-label">Energy Words</div>
+          <input type="text" placeholder="Bold · Grounded · Free · Open" />
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;margin-top:1rem;">Intentions by Life Area</div>
+    <div class="intentions-grid">
+      <div class="intention-card"><div class="intention-area">Career</div><textarea rows="3" placeholder="Lead with expertise. Build something lasting…"></textarea></div>
+      <div class="intention-card"><div class="intention-area">Health</div><textarea rows="3" placeholder="Move daily. Sleep deeply. Eat with care…"></textarea></div>
+      <div class="intention-card"><div class="intention-area">Relationships</div><textarea rows="3" placeholder="Be present. Love generously…"></textarea></div>
+      <div class="intention-card"><div class="intention-area">Growth</div><textarea rows="3" placeholder="Read widely. Stay curious…"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div id="view-goals" class="view">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Goals</div>
+        <div class="page-sub">Clear, purposeful targets across every area of life</div>
+      </div>
+    </div>
+    <div class="goals-layout">
+      <div>
+        <div class="woy-card">
+          <div class="woy-label">Word of the Year</div>
+          <input id="woy-side" class="woy-input" placeholder="Flourish" />
+          <div class="woy-label">Affirmation</div>
+          <textarea class="woy-textarea" rows="4" placeholder="I show up fully. I trust the process…"></textarea>
+          <div class="prog-wrap">
+            <div class="prog-label"><span>Year Progress</span><span>34%</span></div>
+            <div class="prog-track"><div class="prog-fill"></div></div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.22);margin-top:5px;">May — 5 months in</div>
+          </div>
+        </div>
+      </div>
+      <div id="pillars-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY FOCUS -->
+<div id="view-daily" class="view">
+  <div class="page" style="max-width:800px;">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Daily Focus</div>
+        <div class="page-sub">One meaningful day at a time</div>
+      </div>
+    </div>
+    <div class="today-hero">
+      <div class="today-date-label">Sunday, May 3, 2026</div>
+      <div class="focus-label">My One Thing Today</div>
+      <input class="focus-input" id="one-thing" placeholder="What matters most?" />
+      <div class="mood-row-daily">
+        <button class="mood-btn" onclick="toggleMood(this)">Growing</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Energised</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Flowing</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Heavy</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Fired up</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Quiet</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Grateful</button>
+        <button class="mood-btn" onclick="toggleMood(this)">Tired</button>
+      </div>
+    </div>
+    <div class="daily-cols">
+      <div class="card">
+        <div class="section-label">Top Tasks</div>
+        <div id="task-list">
+          <div class="task-item"><div class="task-box" onclick="toggleTask(this)"></div><input class="task-inp" placeholder="Most important…" /></div>
+          <div class="task-item"><div class="task-box" onclick="toggleTask(this)"></div><input class="task-inp" placeholder="Second priority…" /></div>
+          <div class="task-item"><div class="task-box" onclick="toggleTask(this)"></div><input class="task-inp" placeholder="Third task…" /></div>
+        </div>
+        <button class="add-btn" onclick="addTask()">+ add task</button>
+      </div>
+      <div class="card">
+        <div class="section-label">Gratitude</div>
+        <div class="gratitude-item"><div class="gratitude-num">1</div><input class="gratitude-inp" placeholder="I'm grateful for…" /></div>
+        <div class="gratitude-item"><div class="gratitude-num">2</div><input class="gratitude-inp" placeholder="Something small…" /></div>
+        <div class="gratitude-item"><div class="gratitude-num">3</div><input class="gratitude-inp" placeholder="A person I appreciate…" /></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Evening Reflection</div>
+      <textarea class="reflection-area" placeholder="What went well? What am I proud of? What would I do differently?…"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- YEAR PLANNER -->
+<div id="view-planner" class="view">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Year at a Glance</div>
+        <div class="page-sub">12 months — plan one chapter at a time</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">May 2026 · 34% complete</div>
+    </div>
+    <div class="year-strip" id="year-strip"></div>
+    <div class="months-grid" id="months-grid"></div>
+  </div>
+</div>
+
+<div class="action-bar">
+  <button class="action-btn secondary" onclick="clearAll()">Clear</button>
+  <button class="action-btn primary" onclick="saveAll()">Save</button>
+</div>
+<div class="save-toast" id="save-toast">Saved ✓</div>
+
+<script>
+const PILLARS = [
+  { name: 'Career & Purpose' },
+  { name: 'Health & Energy' },
+  { name: 'Relationships' },
+  { name: 'Learning & Growth' },
+  { name: 'Finance & Security' },
+  { name: 'Adventure & Joy' },
+];
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CURRENT_MONTH = 4;
+
+function renderPillars() {
+  const c = document.getElementById('pillars-container');
+  c.innerHTML = '';
+  PILLARS.forEach((p, pi) => {
+    const saved = JSON.parse(localStorage.getItem('pillar_' + pi) || '{}');
+    const goals = saved.goals || ['','',''];
+    const done = saved.done || goals.map(() => false);
+    const div = document.createElement('div');
+    div.className = 'pillar';
+    div.innerHTML = `
+      <div class="pillar-header" onclick="togglePillar(${pi})">
+        <div class="pillar-dot"></div>
+        <div class="pillar-name">${p.name}</div>
+        <div class="pillar-toggle" id="pt-${pi}">▾</div>
+      </div>
+      <div class="pillar-body" id="pb-${pi}">
+        ${goals.map((g, gi) => `
+          <div class="goal-row">
+            <div class="goal-check ${done[gi]?'done':''}" onclick="toggleGoalCheck(this,${pi},${gi})"></div>
+            <input class="goal-input" placeholder="Add a goal…" value="${g}"
+              oninput="savePillarGoal(${pi},${gi},this.value)"
+              style="${done[gi]?'text-decoration:line-through;color:var(--faint);':''}" />
+          </div>`).join('')}
+        <button class="add-goal-btn" onclick="addGoalRow(${pi})">+ Add goal</button>
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function togglePillar(pi) {
+  const b = document.getElementById('pb-'+pi), t = document.getElementById('pt-'+pi);
+  const hidden = b.style.display === 'none';
+  b.style.display = hidden ? '' : 'none';
+  t.textContent = hidden ? '▾' : '▸';
+}
+
+function toggleGoalCheck(el, pi, gi) {
+  el.classList.toggle('done');
+  const done = el.classList.contains('done');
+  const inp = el.nextElementSibling;
+  inp.style.textDecoration = done ? 'line-through' : '';
+  inp.style.color = done ? 'var(--faint)' : '';
+  const key = 'pillar_'+pi;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!saved.done) saved.done = Array(3).fill(false);
+  saved.done[gi] = done;
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+
+function savePillarGoal(pi, gi, val) {
+  const key = 'pillar_'+pi;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!saved.goals) saved.goals = ['','',''];
+  saved.goals[gi] = val;
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+
+function addGoalRow(pi) {
+  const key = 'pillar_'+pi;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!saved.goals) saved.goals = ['','',''];
+  if (!saved.done) saved.done = [false,false,false];
+  saved.goals.push(''); saved.done.push(false);
+  localStorage.setItem(key, JSON.stringify(saved));
+  renderPillars();
+}
+
+function renderMonths() {
+  const strip = document.getElementById('year-strip');
+  strip.innerHTML = '';
+  MONTHS.forEach((m, mi) => {
+    const d = document.createElement('div');
+    d.style.background = mi <= CURRENT_MONTH ? 'var(--ink)' : 'var(--border)';
+    d.style.opacity = mi < CURRENT_MONTH ? '0.3' : '1';
+    d.title = m;
+    strip.appendChild(d);
+  });
+
+  const grid = document.getElementById('months-grid');
+  grid.innerHTML = '';
+  MONTHS.forEach((m, mi) => {
+    const saved = JSON.parse(localStorage.getItem('month_'+mi) || '{}');
+    const focus = saved.focus || '';
+    const goals = saved.goals || ['','',''];
+    const done = saved.done || [false,false,false];
+    const card = document.createElement('div');
+    card.className = 'month-card' + (mi === CURRENT_MONTH ? ' current' : '');
+    card.innerHTML = `
+      <div class="month-top">
+        <div class="month-name">${m}</div>
+        <div class="month-num">${String(mi+1).padStart(2,'0')}</div>
+      </div>
+      <div class="month-body">
+        <input class="month-focus-inp" placeholder="Monthly theme…" value="${focus}" oninput="saveMonthField(${mi},'focus',this.value)" />
+        ${goals.map((g, gi) => `
+          <div class="mini-goal">
+            <div class="mini-dot ${done[gi]?'done':''}" onclick="toggleMini(this,${mi},${gi})"></div>
+            <input class="mini-inp" placeholder="Goal…" value="${g}" oninput="saveMonthGoal(${mi},${gi},this.value)" />
+          </div>`).join('')}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function saveMonthField(mi, field, val) {
+  const key = 'month_'+mi;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  saved[field] = val; localStorage.setItem(key, JSON.stringify(saved));
+}
+
+function saveMonthGoal(mi, gi, val) {
+  const key = 'month_'+mi;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!saved.goals) saved.goals = ['','',''];
+  saved.goals[gi] = val; localStorage.setItem(key, JSON.stringify(saved));
+}
+
+function toggleMini(el, mi, gi) {
+  el.classList.toggle('done');
+  const key = 'month_'+mi;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!saved.done) saved.done = [false,false,false];
+  saved.done[gi] = el.classList.contains('done');
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  localStorage.setItem('daily_mood', btn.textContent);
+}
+
+function toggleTask(box) { box.classList.toggle('done'); }
+
+function addTask() {
+  const list = document.getElementById('task-list');
+  const div = document.createElement('div');
+  div.className = 'task-item';
+  div.innerHTML = '<div class="task-box" onclick="toggleTask(this)"></div><input class="task-inp" placeholder="New task…" />';
+  list.appendChild(div);
+}
+
+function saveAll() {
+  const fields = {};
+  document.querySelectorAll('textarea, input[type=text], input:not([type])').forEach(el => {
+    if (el.id) fields[el.id] = el.value;
+  });
+  localStorage.setItem('planner_main', JSON.stringify(fields));
+  const toast = document.getElementById('save-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function clearAll() {
+  if (!confirm('Clear all data?')) return;
+  localStorage.clear(); location.reload();
+}
+
+function loadAll() {
+  const saved = JSON.parse(localStorage.getItem('planner_main') || '{}');
+  Object.entries(saved).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+  const mood = localStorage.getItem('daily_mood');
+  if (mood) document.querySelectorAll('.mood-btn').forEach(b => { if (b.textContent.trim() === mood.trim()) b.classList.add('selected'); });
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'woy-big') { const s = document.getElementById('woy-side'); if (s) s.value = e.target.value; }
+  else if (e.target.id === 'woy-side') { const b = document.getElementById('woy-big'); if (b) b.value = e.target.value; }
+});
+
+renderPillars();
+renderMonths();
+loadAll();
+</script>
+</body>
+</html>
